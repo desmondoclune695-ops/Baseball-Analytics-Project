@@ -1,0 +1,12 @@
+Recorded date: 2026-12-04 14:15:43.680004
+R version: R version 4.6.1 (2026-06-24 ucrt)
+Restore note: Install the listed R and package versions in a fresh R session and run scripts/00_run_all.R from the project root.
+
+Loaded packages:
+- base (4.6.1)
+- datasets (4.6.1)
+- graphics (4.6.1)
+- grDevices (4.6.1)
+- methods (4.6.1)
+- stats (4.6.1)
+- utils (4.6.1)

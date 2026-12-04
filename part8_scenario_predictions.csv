@@ -1,0 +1,4 @@
+"scenario","avg_speed_2025","avg_spin_2025","pitch_type","pitcher_hand_2025","pitch_usage_2025","pred_whiff_2026","pred_prob_above_med","outside_observed_range"
+"Scenario_1_HighSpin_FF",96,2450,"FF","R",25.4,21.08,0.4766,"NO"
+"Scenario_2_Slider_Secondary",86.5,2400,"SL","R",25.4,32.92,0.4607,"NO"
+"Scenario_3_Sinker_Command",93.5,2050,"SI","L",25.4,12.83,0.4556,"NO"

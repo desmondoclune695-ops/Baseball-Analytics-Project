@@ -1,0 +1,5 @@
+"model_id","target","formula","n_used","r_squared","adj_r_squared","rmse","lpm_out_of_0_1_pct"
+"REG_1_speed_only","whiff_percent_2026","whiff_percent_2026 ~ avg_speed_2025",1199,0.232,0.2314,8.6828,NA
+"REG_2_speed_spin","whiff_percent_2026","whiff_percent_2026 ~ avg_speed_2025 + avg_spin_2025",1199,0.2392,0.2379,8.6422,NA
+"REG_3_full_2025_controls","whiff_percent_2026","whiff_percent_2026 ~ avg_speed_2025 + avg_spin_2025 + pitch_type + pitcher_hand_2025 + pitch_usage_2025",1199,0.5358,0.5319,6.7502,NA
+"REG_4_speed_x_spin","whiff_percent_2026","whiff_percent_2026 ~ avg_speed_2025 + avg_spin_2025 + pitch_type + pitcher_hand_2025 + pitch_usage_2025 + avg_speed_2025:avg_spin_2025",1199,0.5388,0.5346,6.7283,NA

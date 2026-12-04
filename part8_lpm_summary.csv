@@ -1,0 +1,2 @@
+"n_used","r_squared","min_pred_prob","max_pred_prob","oob_count","oob_pct","acc_cutoff_0_5","acc_majority_baseline"
+1199,0.0406,0.1826,0.92,0,0,0.5963,0.5038

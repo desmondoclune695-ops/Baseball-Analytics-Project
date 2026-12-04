@@ -1,0 +1,3 @@
+"model_id","target","formula","n_used","r_squared","adj_r_squared","rmse","lpm_out_of_0_1_pct"
+"LPM_1_speed_spin","above_median_whiff_2026","above_median_whiff_2026 ~ avg_speed_2025 + avg_spin_2025",1199,0.0062,0.0045,0.4984,0
+"LPM_2_full_2025_controls","above_median_whiff_2026","above_median_whiff_2026 ~ avg_speed_2025 + avg_spin_2025 + pitch_type + pitcher_hand_2025 + pitch_usage_2025",1199,0.0368,0.0287,0.4907,0

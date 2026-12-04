@@ -1,0 +1,25 @@
+JOIN LOG  (run at 2026-12-04 14:13:54)
+
+=== TABLE 1: season_table (for the descriptive statement) ===
+Season 2025: stats rows 1941 -> seven pitch types 1854 (removed 87 other pitch types)
+  rows after adding velocity, spin, handedness: 1854   (expected 1854)
+  rows with no velocity: 0; no spin: 0
+Season 2026: stats rows 1989 -> seven pitch types 1918 (removed 71 other pitch types)
+  rows after adding velocity, spin, handedness: 1918   (expected 1918)
+  rows with no velocity: 0; no spin: 0
+season_table rows: 3772   (expected 3772)
+
+=== TABLE 2: prediction_table (for the predictive statement) ===
+2025 rows, seven pitch types, 100+ pitches: 1854
+Expected rows (also 100+ pitches in 2026):  1199
+Rows dropped (not 100+ pitches in 2026):    655 (35.3%)
+2025 predictor rows before the join:       1854
+Rows after the join (inner join):          1199   (expected 1199)
+Rows with no 2025 velocity: 0; no 2025 spin: 0
+Distinct pitchers: 426
+Handedness (rows): L 351, R 848
+
+Saved: data/processed/season_table.csv (3772 rows, 24 columns)
+Saved: data/processed/prediction_table.csv (1199 rows, 25 columns)
+
+These tables are joined but NOT cleaned. Next: the data audit.

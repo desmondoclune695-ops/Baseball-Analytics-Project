@@ -1,0 +1,57 @@
+JOIN PLAN REPORT (read-only)
+Run at: 2026-12-04 14:13:52 
+Link columns: player_id + pitch_type (stats files use player_id; the
+velocity/spin files call the same number 'pitcher').
+
+=== Season 2025 ===
+Stats table rows (pitcher x pitch type): 1941 
+  duplicated link keys in stats:        0 
+Velocity table rows (long form):         3415 
+  duplicated link keys in velocity:     0 
+Spin table rows (long form):             3415 
+  duplicated link keys in spin:         0 
+Stats rows with NO velocity match:       2 
+Stats rows with NO spin match:           2 
+Velocity rows with no stats row:         1476  (expected: pitch types under 100 pitches)
+Relationship: one-to-one on the link key (no row multiplication)
+
+=== Season 2026 ===
+Stats table rows (pitcher x pitch type): 1989 
+  duplicated link keys in stats:        0 
+Velocity table rows (long form):         3490 
+  duplicated link keys in velocity:     0 
+Spin table rows (long form):             3490 
+  duplicated link keys in spin:         0 
+Stats rows with NO velocity match:       2 
+Stats rows with NO spin match:           2 
+Velocity rows with no stats row:         1503  (expected: pitch types under 100 pitches)
+Relationship: one-to-one on the link key (no row multiplication)
+
+=== The analysis table: 2025 predictors -> 2026 outcome ===
+2025 rows, seven pitch types, 100+ pitches:        1854 
+  of those also 100+ pitches in 2026 (kept):       1199 
+  not qualifying in 2026 (dropped):               655 (35.3%)
+EXPECTED ROWS in the joined analysis table:        1199 
+Kept rows missing 2025 velocity:                   0 
+Kept rows missing 2025 spin:                       0 
+Distinct pitchers among kept rows:                 426 
+
+Pitch types among kept rows:
+
+ CH  CU  FC  FF  SI  SL  ST 
+149 124 100 323 204 188 111 
+
+=== Handedness ===
+Rule used: a pitcher in the right-handed file is right-handed; a pitcher
+who has stats but is not in that file is left-handed.
+Pitchers in both seasons:                           428 
+  with a different right/left status across years:  0 
+Kept rows by handedness (R / L):
+hand
+  L   R 
+351 848 
+
+COMPARE with the numbers I reported in chat: expected rows 1,199;
+dropped 655 of 1,854 (35%); 426 distinct pitchers; 848 R / 351 L rows;
+0 handedness conflicts; 0 missing velocity or spin. If yours differ,
+trust your own run and tell me.

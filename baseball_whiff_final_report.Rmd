@@ -1,0 +1,95 @@
+---
+title: "Predicting and Developing Pitch Whiff Performance (2025-2026 Statcast)"
+subtitle: "Baseball Analytics Final Report & Prescriptive Pitch-Design Proposal"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+season <- read.csv('../data/processed/season_table_clean.csv', check.names = FALSE, stringsAsFactors = FALSE)
+pred   <- read.csv('../data/processed/prediction_table_clean.csv', check.names = FALSE, stringsAsFactors = FALSE)
+reg_m  <- read.csv('../output/tables/part8_regression_models.csv', check.names = FALSE, stringsAsFactors = FALSE)
+lpm_m  <- read.csv('../output/tables/part8_lpm_models.csv', check.names = FALSE, stringsAsFactors = FALSE)
+coef4  <- read.csv('../output/tables/part8_reg4_coefficients.csv', check.names = FALSE, stringsAsFactors = FALSE)
+has_plotly <- requireNamespace('plotly', quietly = TRUE)
+```
+
+## 1. Executive Summary
+
+Across 2025-2026 MLB Statcast pitch-type observations (minimum 100 pitches per pitch type), **pitch classification and velocity-spin synergy** are far stronger predictors of 2026 whiff rate than raw spin rate alone.
+
+- **Arsenal separation:** Breaking and offspeed offerings (`CU`, `SL`, `ST`, `CH`) outperform four-seam fastballs (`FF`) by roughly 15 to 17 percentage points in expected 2026 whiff rate, holding velocity, spin, handedness, and usage constant.
+- **Velocity-by-spin interaction (`p = 0.0056`):** Higher spin increases the positive association between velocity and whiff rate (`+0.22 pp/mph` at `2,000 rpm` vs. `+0.43 pp/mph` at `2,500 rpm`), while higher velocity makes spin additions more favorable (`+0.23 pp` per `+100 rpm` at `85 mph` vs. `+0.64 pp` per `+100 rpm` at `95 mph`).
+- **Observational scope:** All estimates represent historical associations across MLB pitchers and are paired with command and workload guardrails for player development.
+
+## 2. Data & Analytical Design
+
+- **Data source:** Baseball Savant Pitch Arsenal leaderboards (2025-2026 regular seasons), filtered to seven pitch types (`FF`, `SI`, `FC`, `SL`, `CU`, `CH`, `ST`) and `100+` pitches thrown.
+- **Datasets:** `season_table_clean.csv` (`r nrow(season)` pitcher-pitch-season rows) for descriptive EDA and `prediction_table_clean.csv` (`r nrow(pred)` matched 2025-to-2026 pitcher-pitch pairs) for predictive modeling.
+- **Leakage prevention:** All predictive models use strictly 2025 pre-outcome variables to predict 2026 whiff rate (`whiff_percent_2026`) and above-median whiff status (`above_median_whiff_2026`).
+
+## 3. Exploratory Data Analysis & Visual Findings
+
+### Whiff Rate Across Pitch Types & Velocity
+![](../output/figures/fig_02_whiff_by_pitch_type.png){width=90%}
+
+### Interactive Explorer: Velocity vs. Whiff Rate by Pitch Type
+```{r interactive-vel-whiff}
+pitch_colors <- c(FF='#0072B2', SI='#56B4E9', FC='#009E73', SL='#E69F00', CU='#CC79A7', CH='#D55E00', ST='#332288')
+if (has_plotly) {
+  sub_v <- season[!is.na(season$avg_speed) & !is.na(season$whiff_percent) & !is.na(season$pitch_type), ]
+  plotly::plot_ly(
+    data = sub_v, x = ~avg_speed, y = ~whiff_percent, color = ~pitch_type, colors = pitch_colors,
+    type = 'scatter', mode = 'markers', marker = list(opacity = 0.65, size = 7),
+    text = ~paste('Pitch:', pitch_type, '<br>Season:', season, '<br>Speed:', round(avg_speed,1), 'mph<br>Spin:', round(avg_spin,0), 'rpm<br>Whiff:', round(whiff_percent,1), '%'),
+    hoverinfo = 'text'
+  ) |> plotly::layout(
+    title = 'Hover or Click Legend to Filter Pitch Types (2025-2026)',
+    xaxis = list(title = 'Average Pitch Velocity (mph)'),
+    yaxis = list(title = 'Whiff Rate (% of swings)')
+  )
+} else {
+  knitr::include_graphics('../output/figures/fig_03_whiff_vs_velocity_by_pitch.png')
+}
+```
+
+### Spin Whiff Gaps & Correlation Structure
+![](../output/figures/fig_04_spin_whiff_gap_by_pitch.png){width=85%}
+
+![](../output/figures/fig_06_correlation_heatmap.png){width=85%}
+
+## 4. Predictive Modeling Results (2025 -> 2026)
+
+### Continuous Whiff Rate Models (`whiff_percent_2026`)
+```{r reg-table}
+knitr::kable(reg_m, caption = 'Ordinary Linear Regression Progression (whiff_percent_2026)')
+```
+
+### Linear Probability Models (`above_median_whiff_2026`)
+```{r lpm-table}
+knitr::kable(lpm_m, caption = 'Linear Probability Models (above_median_whiff_2026)')
+```
+
+### Full Interaction Model Coefficients (`REG_4`)
+```{r coef-table}
+coef4_fmt <- coef4
+coef4_fmt$estimate <- round(coef4_fmt$estimate, 5)
+coef4_fmt$std_error <- round(coef4_fmt$std_error, 5)
+coef4_fmt$t_value <- round(coef4_fmt$t_value, 3)
+coef4_fmt$p_value <- signif(coef4_fmt$p_value, 3)
+knitr::kable(coef4_fmt, caption = 'REG_4 Parameter Estimates')
+```
+
+## 5. Prescriptive Pitch-Development Proposal
+
+| Pitcher Profile | Primary Recommendation | Secondary Adjustment | Guardrails & Monitoring Metrics |
+|---|---|---|---|
+| **Secondary-Driven Pitchers** (`SL`, `CU`, `ST`, `CH`) | Expand high-whiff secondary usage share in favorable counts rather than forcing risky velocity jumps. | Pair secondary usage with tunneling/set-up pitches. | Track rolling whiff rate, chase rate, and walk/command rate to prevent tipping or strike-rate drops. |
+| **Higher-Spin / Power-Leaning Pitchers** (`~2,400+ rpm`) | Protect velocity and clean delivery transfer where speed and spin reinforce one another. | Target top/edge-of-zone locations suited to high-spin movement. | Monitor release consistency, hard-hit contact, and workload health; account for regression to the mean. |
+| **Lower-Spin / Sinker-Cutter Pitchers** (`SI`, `FC`, `< 2,000 rpm`) | Prioritize command, seam/shape consistency, and sequencing over raw spin targets. | Complement primary pitches with offspeed/breaking offerings for put-away whiffs. | Treat small (`n < 30`) velocity-spin cells cautiously; evaluate multi-outing samples. |
